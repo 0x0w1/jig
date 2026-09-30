@@ -276,7 +276,12 @@ require_text "dist/claude-code-plugin/jig/skills/version-rubric/SKILL.md" "## Ve
 # The fallback inside github-release must stay identical to the default version-rubric
 # writes, or a project grades differently depending on which skills happen to be installed.
 require_text "dist/claude-code-plugin/jig/skills/github-release/SKILL.md" "must a human step in to keep using it"
-require_text "dist/claude-code-plugin/jig/skills/github-release/SKILL.md" "changes when the agent speaks is at least"
+require_text "dist/claude-code-plugin/jig/skills/github-release/SKILL.md" "A compatible skill or prompt enhancement"
+# Default and fallback must agree on both the ordered decisions and hard rules.
+# Extract only the default/fallback region; other numbered lists are unrelated.
+rubric_default=$(awk '/^## Default Rubric$/{on=1} /^## Type Catalog$/{on=0} on && (/^[123]\. / || /^> A /){print}' skills/version-rubric/SKILL.md)
+release_fallback=$(awk '/^The fallback rubric,/{on=1} /^## Version Format$/{on=0} on && (/^[123]\. / || /^> A /){print}' skills/github-release/SKILL.md)
+[ -n "$rubric_default" ] && [ "$rubric_default" = "$release_fallback" ] || fail "default and fallback grading rules differ"
 require_text "dist/antigravity/.agents/skills/jig-version-rubric/SKILL.md" "JIG_VERSION_RUBRIC"
 require_text "dist/antigravity/.agents/skills/jig-version-rubric/SKILL.md" "jig.versionRubric"
 

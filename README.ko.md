@@ -112,7 +112,7 @@ jig 운영 모델을 채택한 저장소의 병합 방식은 **solo-cli 하나**
 - [설치 가이드](docs/ko/installation.md): CLI별 설치 위치, installer 옵션, 스킬 네임스페이스, 제거 방법입니다.
 - [버전 판정 기준](docs/ko/version-rubric.md): 설치된 프로젝트가 자기 기준으로 `patch`/`minor`/`major`를 가르는 방법과 `.jig/versioning.md` 파일 계약입니다.
 - [프로젝트 유형별 기준 카탈로그](skills/version-rubric/rubrics/INDEX.md): 기준 초안 17종과 `rubric-scan`이 쓰는 탐지 신호표입니다. 영어로 쓰여 있습니다.
-- [버전 정책](docs/ko/versioning.md): jig 자신의 판정 기준 해설입니다. 규범 원본은 `.jig/versioning.md`입니다.
+- [버전 정책](docs/ko/versioning.md): jig 자신의 판정 기준 해설입니다. 규범 원본은 `.jig/versioning.md`입니다. 호환되는 스킬 개선은 `minor`, 계약 파괴나 수동 전환은 `major`로 구분합니다.
 - [GitHub Repository Settings](docs/ko/github-repository-settings.md): installer가 적용하는 GitHub 설정과 선택 기능인 branch protection을 정하는 방식입니다.
 
 ## 업데이트

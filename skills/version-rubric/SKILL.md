@@ -127,19 +127,19 @@ Offer this as-is. It grades by whether a human has to step in. Scale alone does 
 ## Decision Order
 1. Is this a fix inside what the project already does? → `patch`
 2. Can people do something new, or did a generation turn over, while everything they already do keeps working? → `minor`
-3. Did the value on offer widen, shrink, or change, or must a human step in to keep using it? → `major`
+3. Does it break an existing usage contract, or must a human step in to keep using it? → `major`
 
 ## Grade Definitions
 | bump | definition |
 |---|---|
 | `patch` | A fix inside the existing feature set: bug fixes, wording and documentation changes, internal cleanup |
-| `minor` | A capability added, removed, or changed, or a generation replaced. Something new is possible and the old way still works |
-| `major` | The value on offer widened, shrank, or changed, or a human must edit config, files, or call sites to keep using it |
+| `minor` | A compatible capability or generation improvement. Something new is possible and existing supported usages still work |
+| `major` | An existing usage contract breaks, or a human must edit config, files, or call sites to keep using it |
 
 ## Hard Rules
-> A change that raises no error but behaves differently is `major`. Its size does not matter.
+> A silent change is `major` only when it breaks an existing usage contract, changes authorization or data-handling boundaries incompatibly, or requires manual migration. A different response alone does not establish a break.
 
-> A skill or prompt instruction that changes when the agent speaks is at least `minor`.
+> A compatible skill or prompt enhancement, including improved default responses or additional guidance, is `minor`. Wording-only changes and fixes that restore the documented contract are `patch`.
 
 ## Version Format
 - While the major version is `0`, a `major` grade raises the minor position: `v0.Y.Z` → `v0.(Y+1).0`. Before 1.0, both the value on offer and the call sites may change at any time. Grade exactly as after 1.0 and record the `major` grade in the release report.
@@ -148,12 +148,24 @@ Offer this as-is. It grades by whether a human has to step in. Scale alone does 
 
 The default ships `## Hard Rules` and `## Version Format` alongside the two required sections:
 
-- The escalation rules exist because the break that matters in an AI project is a quiet one. No test suite confirms that a reworded instruction still fires on the same input, so the version number is the channel left for "a human should look at this."
+- Judge the contract, not textual output equality. Record the supported usage, the incompatible before/after behavior, and any required user action before assigning `major`. More useful explanations or a richer learning outline do not by themselves break a contract.
 - While the major version is `0`, `minor` and `major` land on the same position, so the escalation rules cost nothing yet and the `> Basis:` line says so. They begin to bind at `v1.0.0`, which is why they are settled before then.
 - A project that wants neither section removes them; both are optional by contract.
 - The default ships no `## Interface Paths` table, because it grades by whether a human must step in and that axis names no paths. After writing it, offer to add one built from the project's own public paths; a project that declines keeps grading exactly as before.
 
 A project whose releases ship documents rather than features usually grades by artifact instead: `patch` for document add/edit/delete, `minor` for changes to the tooling that manages the documents, `major` for a restructure. That rubric and a dozen others are already written; take one from the catalog below instead of drafting it.
+
+
+### Skill grading examples
+
+| Change | Grade | Evidence |
+|---|---|---|
+| Fix a misleading example or restore documented behavior | `patch` | Supported inputs, file contracts, and authorization remain intact |
+| Add deeper explanations, learning-outline checks, or an optional workflow | `minor` | Existing requests and stored notes remain usable without manual changes |
+| Rename a required skill command without a compatible alias | `major` | Existing invocations fail and callers must change |
+| Make a read-only request write or publish data by default | `major` | The authorization/data-handling contract changes, even if no error occurs |
+
+Existing project-owned rubrics remain authoritative. Updating jig does not rewrite them. If an older rubric escalates every response change to `major`, explain the difference and use this skill to edit that project policy only when requested. Do not move published tags or reinterpret recorded task grades automatically.
 
 ## Type Catalog
 
@@ -171,7 +183,7 @@ rubrics/
 - Every draft ships an `## Interface Paths` table, but its globs are the layout that type conventionally uses, not this repository's. Check them against the real tree before writing, and drop the rows that match nothing. A glob that matches nothing is dead weight; a glob that matches the wrong tree floors the wrong changes.
 - Drafts are not grouped into subdirectories. The `consumer` column in `INDEX.md` carries the grouping, because a project often serves several kinds of consumer at once and a directory would force it into one.
 - Do not read every body. Read `INDEX.md`, pick the type, read that one file.
-- The catalog grades on the SemVer consumer-compatibility axis, not the human-intervention axis the default rubric uses. The two disagree — removing a feature is `major` in the catalog and `minor` in the default. Adopt one whole; never merge questions from both into one rubric.
+- The catalog grades on the SemVer consumer-compatibility axis, not the human-intervention axis the default rubric uses. They differ in emphasis — an implementation-only generation replacement can be `patch` in a catalog and `minor` in the default. Removing a supported usage without a compatible replacement is `major` in both. Adopt one whole; never merge questions from both into one rubric.
 - The catalog is payload: `jig-update` replaces it. Never edit a catalog file to record a project's decision — the decision lives in the resolved rubric path.
 
 When the project type is not obvious, run `rubric-scan` (or the installed `jig-rubric-scan`) first. It scans the repository, scores it against `INDEX.md`, and hands back a type with the paths that produced it. This skill still owns the write.

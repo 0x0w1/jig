@@ -1,6 +1,6 @@
 # Version Rubric
 
-<!-- jig:skill-source-digest af9061e8cf58f4efbba7e0f7ea0b9bf09e6dc67b -->
+<!-- jig:skill-source-digest 44ad8aa1680881f673fd98b726d9e43f8b462b1c -->
 
 [English](../../en/skills/version-rubric.md) · [스킬 index](index.md) · [Rubric 계약](../version-rubric.md)
 
@@ -44,6 +44,8 @@ flowchart TD
 ```
 
 default는 human intervention을, catalog draft는 SemVer consumer compatibility를 판정합니다. 두 axis는 대안이며 question을 섞지 말고 하나를 전체로 adoption해야 합니다.
+
+기본/fallback 기준은 호환되는 스킬·기본 응답 개선을 `minor`, 문구 정리와 문서화된 동작 복구를 `patch`, 비호환 계약 파괴나 수동 전환을 `major`로 판정합니다. 기존 프로젝트의 rubric은 우선하며 업데이트로 덮어쓰지 않습니다.
 
 ## 읽기·변경 범위
 

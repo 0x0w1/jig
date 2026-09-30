@@ -57,9 +57,9 @@ rubrics/
 
 | 변경 | 카탈로그 | 기본 기준 |
 |---|---|---|
-| 기능·endpoint 제거 | `major` | `minor` |
+| 호환 대안 없이 지원 기능 제거 | `major` | `major` |
 | 세대 교체, 계약 유지 | `patch` | `minor` |
-| 조용한 동작 변경 | `major` | `major` |
+| 오류 없는 비호환 계약 파괴 | `major` | `major` |
 
 둘 중 하나만 씁니다. 문항을 섞으면 판정 순서가 어디서 멈추는지가 흐려집니다. 설치본·호출자·독자처럼 **바깥 소비자가 분명한 프로젝트**는 카탈로그가, 소비자가 자기 자신이거나 아직 정해지지 않은 프로젝트는 기본 기준이 맞습니다.
 
@@ -121,28 +121,28 @@ Claude Code는 `/jig:version-rubric`, Codex와 Antigravity는 `jig-version-rubri
 ## Decision Order
 1. Is this a fix inside what the project already does? → `patch`
 2. Can people do something new, or did a generation turn over, while everything they already do keeps working? → `minor`
-3. Did the value on offer widen, shrink, or change, or must a human step in to keep using it? → `major`
+3. Does it break an existing usage contract, or must a human step in to keep using it? → `major`
 
 ## Grade Definitions
 | bump | definition |
 |---|---|
 | `patch` | A fix inside the existing feature set: bug fixes, wording and documentation changes, internal cleanup |
-| `minor` | A capability added, removed, or changed, or a generation replaced. Something new is possible and the old way still works |
-| `major` | The value on offer widened, shrank, or changed, or a human must edit config, files, or call sites to keep using it |
+| `minor` | A compatible capability or generation improvement. Something new is possible and existing supported usages still work |
+| `major` | An existing usage contract breaks, or a human must edit config, files, or call sites to keep using it |
 
 ## Hard Rules
-> A change that raises no error but behaves differently is `major`. Its size does not matter.
+> A silent change is `major` only when it breaks an existing usage contract, changes authorization or data-handling boundaries incompatibly, or requires manual migration. A different response alone does not establish a break.
 
-> A skill or prompt instruction that changes when the agent speaks is at least `minor`.
+> A compatible skill or prompt enhancement, including improved default responses or additional guidance, is `minor`. Wording-only changes and fixes that restore the documented contract are `patch`.
 
 ## Version Format
 - While the major version is `0`, a `major` grade raises the minor position: `v0.Y.Z` → `v0.(Y+1).0`. Before 1.0, both the value on offer and the call sites may change at any time. Grade exactly as after 1.0 and record the `major` grade in the release report.
 - After `v1.0.0`, a `major` grade raises the major position. The grace above ends there.
 ```
 
-등급을 변경 규모가 아니라 **사람이 손대야 하는지**로 가릅니다. AI와 함께 만드는 프로젝트는 세대가 빠르게 갈리는데, 규모로 판정하면 세대가 바뀔 때마다 `major`가 되어 숫자가 정보를 잃습니다. 세대 교체는 `minor`로 내려가고 `major`는 제공 가치가 확장·제거·변경되거나 사람이 직접 고쳐야 하는 경우에만 붙습니다.
+등급을 변경 규모가 아니라 **사람이 손대야 하는지**로 가릅니다. AI와 함께 만드는 프로젝트는 세대가 빠르게 갈리는데, 규모로 판정하면 세대가 바뀔 때마다 `major`가 되어 숫자가 정보를 잃습니다. 세대 교체는 `minor`로 내려가고 `major`는 기존 사용 계약이 호환되지 않게 바뀌거나 사람이 직접 고쳐야 하는 경우에 붙습니다.
 
-강경 규칙 두 개가 함께 붙습니다. 프롬프트와 지시문은 테스트로 검증되지 않아서 문구 한 줄이 에이전트의 발화 조건을 조용히 바꿔도 CI가 잡지 못합니다. 그래서 조용한 동작 변경을 버전으로 알립니다.
+강경 규칙은 계약 파괴와 응답 개선을 구분합니다. 기존 사용을 유지하는 설명·학습 목차·기본 응답 개선은 `minor`, 문구 정리와 문서화된 동작 복구는 `patch`입니다. `major`를 판정하려면 깨지는 계약과 필요한 사용자 조치를 명시합니다. jig 업데이트는 기존 프로젝트의 판정 파일을 덮어쓰지 않으므로 해당 정책은 rubric 수정 요청으로 반영합니다.
 
 `0.x`인 동안에는 `minor`와 `major`가 같은 자리(`v0.(Y+1).0`)로 착지하므로 이 규칙들이 숫자를 바꾸지 않습니다. 1.0이 아니라는 것 자체가 "언제든 바뀔 수 있다"는 뜻이고 규칙은 `v1.0.0`부터 실제로 물립니다. 필요 없으면 두 섹션을 지우면 됩니다 — 계약상 둘 다 선택입니다.
 
@@ -224,7 +224,7 @@ Claude Code는 `/jig:version-rubric`, Codex와 Antigravity는 `jig-version-rubri
 
 ### 개발 프로젝트
 
-기본 기준 그대로 쓰면 됩니다. 기존 기능 범위 안의 수정은 `patch`, 기능 추가·삭제·변경과 세대 교체는 `minor`, 제공 가치가 확장·제거·변경되거나 사람이 손대야 하면 `major`입니다.
+기본 기준 그대로 쓰면 됩니다. 문서화된 동작을 복구하는 수정은 `patch`, 호환되는 기능·세대 개선은 `minor`, 기존 사용 계약 파괴나 수동 전환이 필요하면 `major`입니다.
 
 ### 문서 관리 프로젝트
 
@@ -252,7 +252,7 @@ Claude Code는 `/jig:version-rubric`, Codex와 Antigravity는 `jig-version-rubri
 
 ### 설치본을 가진 도구
 
-jig 자신이 이 경우입니다. [`.jig/versioning.md`](../../.jig/versioning.md)를 참고하세요. 판정 축이 "설치본이 치르는 비용"이고 기본과는 다른 강경 규칙 두 개("조용한 동작 변경은 `major`", "`migration-manual` 블록이 있으면 `major`")와 공개 인터페이스 목록을 함께 둡니다.
+jig 자신이 이 경우입니다. [`.jig/versioning.md`](../../.jig/versioning.md)를 참고하세요. 판정 축이 "설치본이 치르는 비용"이고 기본과는 다른 강경 규칙 두 개("오류 없는 비호환 계약 파괴는 `major`", "`migration-manual` 블록이 있으면 `major`")와 공개 인터페이스 목록을 함께 둡니다.
 
 ## 관련 문서
 

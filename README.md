@@ -112,7 +112,7 @@ English guides live under `docs/en/`; matching Korean guides live under `docs/ko
 - [Installation guide](docs/en/installation.md): what lands where for each CLI, installer options, skill namespacing, and removal.
 - [Version rubric](docs/en/version-rubric.md): how an installed project grades `patch`/`minor`/`major` on its own terms, plus the `.jig/versioning.md` file contract.
 - [Rubric catalog by project type](skills/version-rubric/rubrics/INDEX.md): 17 rubric drafts and the detection signal table `rubric-scan` uses. In English.
-- [Versioning policy](docs/en/versioning.md): commentary on how jig itself grades releases. The normative source is `.jig/versioning.md`.
+- [Versioning policy](docs/en/versioning.md): commentary on how jig itself grades releases. The normative source is `.jig/versioning.md`. Compatible skill improvements are `minor`; `major` requires a contract break or manual intervention.
 - [GitHub repository settings](docs/en/github-repository-settings.md): what the installer applies, and how optional branch protection is decided.
 
 ## Updating

@@ -1,6 +1,6 @@
 # GitHub Release
 
-<!-- jig:skill-source-digest efc402cb3c591175bf2de17566ba8f6f380f8e4a -->
+<!-- jig:skill-source-digest f138ac9e11b4a3172676233be4bb7787224436e2 -->
 
 [한국어](../../ko/skills/github-release.md) · [Skill index](index.md) · [Version rubric](../version-rubric.md)
 
@@ -45,6 +45,8 @@ Grading starts from the `Release-Grade` trailers that `develop-task-flow` record
 ## Release notes and migrations
 
 Commit prefixes create note sections; commit bodies feed the localized `Summary`. A migration section exists only when downstream projects must act. `migration-auto` contains idempotent mechanical steps; `migration-manual` contains human judgement. Markers count only when they occupy the whole line, and any manual block may escalate the version under the project rubric.
+
+The default/fallback grades compatible skill and default-response improvements as `minor`, wording cleanup and fixes restoring the documented contract as `patch`, and incompatible contract breaks or manual migration as `major`. Existing project rubrics remain authoritative and are not overwritten by updates.
 
 ## Reads and writes
 

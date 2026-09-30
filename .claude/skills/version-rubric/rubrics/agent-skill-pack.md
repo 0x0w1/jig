@@ -11,25 +11,27 @@
 - Install location, install command, supported agent targets
 - The questions asked of the user and the default response policy
 
-Prompt wording, the order of internal steps, and explanatory text are implementation details as long as the trigger conditions and the outputs stay the same.
+Prompt wording, the order of internal steps, and explanatory text are implementation details as long as supported invocation, output contracts, and authorization boundaries remain compatible. Natural-language responses need not be identical.
 
 ## Decision Order
 
-1. Did it only change wording, steps, or documentation while trigger conditions and outputs held? → `patch`
+1. Did it only change wording, steps, or documentation while supported usage contracts held? → `patch`
 2. Do existing usages still work, with skills, options, or steps added? → `minor`
-3. Must an installation edit files, configuration, or call sites, or does the same request now behave differently? → `major`
+3. Must an installation edit files, configuration, or call sites, or does a supported usage contract break? → `major`
 
 ## Grade Definitions
 
 | bump | definition | examples |
 |---|---|---|
-| `patch` | A fix with identical trigger conditions and outputs | typo, better example, report wording tidied, internal step order tidied |
-| `minor` | Growth that coexists with existing usage | new skill, optional step, new target supported |
-| `major` | A change an installation must act on | skill name or path changed, file section contract changed, default behavior changed, manual migration required |
+| `patch` | A fix preserving or restoring supported usage contracts | typo, better example, report wording tidied, internal step order tidied |
+| `minor` | Growth that coexists with existing usage | new skill, richer guidance or default outline, optional step, new target supported |
+| `major` | A change an installation must act on | skill name or path changed, file section contract changed, incompatible default behavior, manual migration required |
 
 ## Hard Rules
 
-> A change that raises no error but shifts trigger conditions or the default response is `major`. No test catches it, so the version number is the only channel left.
+> A silent change is `major` only when it breaks an existing usage contract, changes authorization or data-handling boundaries incompatibly, or requires manual migration. A different response alone does not establish a break.
+
+> A compatible skill or prompt enhancement, including improved default responses or additional guidance, is `minor`. Wording-only changes and fixes that restore the documented contract are `patch`.
 
 > If the release notes carry migration guidance an installation must apply by hand, it is `major`.
 

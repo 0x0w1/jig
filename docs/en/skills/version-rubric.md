@@ -1,6 +1,6 @@
 # Version Rubric
 
-<!-- jig:skill-source-digest af9061e8cf58f4efbba7e0f7ea0b9bf09e6dc67b -->
+<!-- jig:skill-source-digest 44ad8aa1680881f673fd98b726d9e43f8b462b1c -->
 
 [한국어](../../ko/skills/version-rubric.md) · [Skill index](index.md) · [Rubric contract](../version-rubric.md)
 
@@ -44,6 +44,8 @@ flowchart TD
 ```
 
 The default grades on human intervention. Catalog drafts grade SemVer consumer compatibility. They are alternative axes and must be adopted whole, not mixed question by question.
+
+The default/fallback grades compatible skill and default-response improvements as `minor`, wording cleanup and fixes restoring the documented contract as `patch`, and incompatible contract breaks or manual migration as `major`. Existing project rubrics remain authoritative and are not overwritten by updates.
 
 ## Reads and writes
 

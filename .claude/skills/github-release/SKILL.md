@@ -77,13 +77,13 @@ The fallback rubric, used only in the two cases above. It matches the default `v
 
 1. Is this a fix inside what the project already does? → `patch`
 2. Can people do something new, or did a generation turn over, while everything they already do keeps working? → `minor`
-3. Did the value on offer widen, shrink, or change, or must a human step in to keep using it? → `major`
+3. Does it break an existing usage contract, or must a human step in to keep using it? → `major`
 
 With these escalation rules, applied after the ordered questions:
 
-> A change that raises no error but behaves differently is `major`. Its size does not matter.
+> A silent change is `major` only when it breaks an existing usage contract, changes authorization or data-handling boundaries incompatibly, or requires manual migration. A different response alone does not establish a break.
 
-> A skill or prompt instruction that changes when the agent speaks is at least `minor`.
+> A compatible skill or prompt enhancement, including improved default responses or additional guidance, is `minor`. Wording-only changes and fixes that restore the documented contract are `patch`.
 
 ## Version Format
 

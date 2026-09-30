@@ -20,15 +20,15 @@ Principles that hold regardless of type are in [Common SemVer Principles](common
 
 Every draft here grades on the **SemVer consumer-compatibility axis**. The only question is what existing consumers must change between the previous release and this one.
 
-The rubric `version-rubric` offers by default uses a different axis. That one is the **human-intervention axis**: adding, removing, or replacing capability is all `minor`, and only a change that forces a human to step in becomes `major`. It exists so the number keeps carrying information in a project whose generations turn over quickly.
+The rubric `version-rubric` offers by default uses a different axis. That one is the **human-intervention axis**: compatible capability or generation improvements are `minor`; an incompatible usage contract or required manual migration is `major`. It exists so the number keeps carrying information in a project whose generations turn over quickly.
 
 The two axes grade the same change differently.
 
 | Change | Catalog (SemVer compatibility) | jig default (human intervention) |
 |---|---|---|
-| A feature or endpoint removed | `major` | `minor` |
+| A supported feature removed without a compatible replacement | `major` | `major` |
 | Generation replaced, contract intact | `patch` | `minor` |
-| Silent behavior change | `major` | `major` |
+| Silent incompatible contract break | `major` | `major` |
 
 **Use one or the other.** Adopting a catalog draft makes that file the project's whole rubric; do not fold questions from the default into it. A project with clear outside consumers — installs, callers, readers — fits the catalog. A project whose only consumer is itself, or whose consumers are not settled yet, fits the default.
 

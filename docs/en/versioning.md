@@ -12,23 +12,23 @@ A jig `vX.Y.Z` bump is decided by **what an installation actually pays**, not by
 
 Ask three questions in order and stop at the first match.
 
-1. Does the installation need to do nothing, or does re-running the update converge it? → `patch`
-2. Does something break, but either (a) `jig-update` repairs it unattended, or (b) **the failure names its own replacement at the point of failure**? → `minor`
-3. Does it need a human decision, or does behavior **change quietly without failing**? → `major`
+1. Is this a fix, wording/documentation change, or internal cleanup that preserves or restores supported usage contracts? → `patch`
+2. Is this a compatible capability or skill improvement, or does something break but either (a) `jig-update` repairs it unattended, or (b) **the failure names its own replacement at the point of failure**? → `minor`
+3. Does it need a human decision/manual migration, or does an existing usage contract break incompatibly? → `major`
 
 ## Grade Definitions
 
 | bump | definition | examples |
 |---|---|---|
 | `patch` | The public interface is unchanged: internals, documentation, skill wording, `dist` regeneration. | procedure wording improved, `install.sh` bug fixed, `README` reorganized, `dist` layout changed |
-| `minor` | A new capability, or a **guided break**. | new skill or target, a removed option that fails while naming its replacement, a skill directory rename `jig-update` migrates for you |
-| `major` | A **human decision** is needed, or behavior **changes quietly**. | branch model changed, branch protection policy changed, user files or labels deleted, the same command returning a different result without an error |
+| `minor` | A compatible capability or skill improvement, or a **guided break**. | new skill or target, a removed option that fails while naming its replacement, a skill directory rename `jig-update` migrates for you |
+| `major` | A **human decision/manual migration** is needed, or an existing usage contract breaks incompatibly. | branch model changed, branch protection policy changed, user files or labels deleted, incompatible invocation, file, authorization, or data-handling contracts |
 
 The loosening that matters is that **a break you can fix is `minor`**. One hard rule pays for it.
 
-> **A quiet behavior change is always `major`.**
+> **A silent contract break is `major`; a different response alone is not.** Compatible skill explanations, outlines, and default-response enhancements are `minor`. Wording cleanup and fixes restoring the documented contract are `patch`.
 
-When a failure is loud, it costs the user one error message. When it is quiet, it costs a debugging session. That guard is what makes the rest honest to loosen.
+For a `major` verdict, identify the supported usage that breaks, the before/after behavior, and any required user action. Apply the policy to future tasks; do not rewrite published tags or recorded task grades.
 
 ## Public Interface
 
@@ -104,7 +104,7 @@ The presence of the two blocks forces the bump. The grade is derived from the no
 
 | What the notes contain | Forced bump |
 |---|---|
-| No Migration section | `patch` or `minor`, settled by the decision order |
+| No Migration section | Settled by the decision order; an incompatible contract break can still be `major` |
 | `migration-auto` only | at least `minor` |
 | Any `migration-manual` | **`major`** |
 

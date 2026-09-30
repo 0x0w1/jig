@@ -57,9 +57,9 @@ The 17 catalog drafts grade on the **SemVer consumer-compatibility axis**. The [
 
 | Change | Catalog | Default |
 |---|---|---|
-| A feature or endpoint removed | `major` | `minor` |
+| A supported feature removed without a compatible replacement | `major` | `major` |
 | Generation replaced, contract intact | `patch` | `minor` |
-| Silent behavior change | `major` | `major` |
+| Silent incompatible contract break | `major` | `major` |
 
 Use one or the other. Mixing the questions blurs where the decision order stops. A project with clear outside consumers — installs, callers, readers — fits the catalog; a project whose only consumer is itself, or whose consumers are not settled yet, fits the default.
 
@@ -121,28 +121,28 @@ The full text the skill writes. Why the section titles are English is in [sectio
 ## Decision Order
 1. Is this a fix inside what the project already does? → `patch`
 2. Can people do something new, or did a generation turn over, while everything they already do keeps working? → `minor`
-3. Did the value on offer widen, shrink, or change, or must a human step in to keep using it? → `major`
+3. Does it break an existing usage contract, or must a human step in to keep using it? → `major`
 
 ## Grade Definitions
 | bump | definition |
 |---|---|
 | `patch` | A fix inside the existing feature set: bug fixes, wording and documentation changes, internal cleanup |
-| `minor` | A capability added, removed, or changed, or a generation replaced. Something new is possible and the old way still works |
-| `major` | The value on offer widened, shrank, or changed, or a human must edit config, files, or call sites to keep using it |
+| `minor` | A compatible capability or generation improvement. Something new is possible and existing supported usages still work |
+| `major` | An existing usage contract breaks, or a human must edit config, files, or call sites to keep using it |
 
 ## Hard Rules
-> A change that raises no error but behaves differently is `major`. Its size does not matter.
+> A silent change is `major` only when it breaks an existing usage contract, changes authorization or data-handling boundaries incompatibly, or requires manual migration. A different response alone does not establish a break.
 
-> A skill or prompt instruction that changes when the agent speaks is at least `minor`.
+> A compatible skill or prompt enhancement, including improved default responses or additional guidance, is `minor`. Wording-only changes and fixes that restore the documented contract are `patch`.
 
 ## Version Format
 - While the major version is `0`, a `major` grade raises the minor position: `v0.Y.Z` → `v0.(Y+1).0`. Before 1.0, both the value on offer and the call sites may change at any time. Grade exactly as after 1.0 and record the `major` grade in the release report.
 - After `v1.0.0`, a `major` grade raises the major position. The grace above ends there.
 ```
 
-It splits grades by **whether a human has to step in**, not by the size of the change. Projects built with AI turn generations over quickly, and grading by size makes every generation a `major` until the number carries no information. A generation change drops to `minor`, and `major` is reserved for the value on offer widening, shrinking, or changing, or for work a human must do by hand.
+It splits grades by **whether a human has to step in**, not by the size of the change. Projects built with AI turn generations over quickly, and grading by size makes every generation a `major` until the number carries no information. A generation change drops to `minor`, and `major` is reserved for incompatible usage contracts or work a human must do by hand.
 
-Two hard rules come with it. Prompts and instructions are not verified by tests, so one reworded line can quietly change when an agent speaks and CI will not catch it. The version number is what announces a silent behavior change.
+The hard rules distinguish contract breaks from response improvements. Richer explanations, additional learning-outline guidance, and compatible default-response enhancements are `minor`; wording cleanup and fixes restoring the documented contract are `patch`. Identify the broken contract and required user action before assigning `major`. Updating jig does not rewrite existing project-owned rubrics; request a rubric edit to adopt this policy there.
 
 While the project is on `0.x`, `minor` and `major` land on the same position (`v0.(Y+1).0`), so these rules do not move the number yet. Not being 1.0 already means "this can change at any time"; the rules start to bind at `v1.0.0`. Delete both sections if you do not want them — the contract makes both optional.
 
@@ -224,7 +224,7 @@ In a documentation-heavy project, `docs:` commits do not get pushed into a "chor
 
 ### A development project
 
-Use the default as-is. Fixes inside the existing feature set are `patch`; adding, removing, or changing capability and replacing a generation are `minor`; the value on offer changing, or a human having to step in, is `major`.
+Use the default as-is. Fixes restoring the documented contract are `patch`; compatible capability or generation improvements are `minor`; an incompatible usage contract or required manual migration is `major`.
 
 ### A document-management project
 
@@ -250,7 +250,7 @@ Use the default as-is. Fixes inside the existing feature set are `patch`; adding
 
 ### A tool with installations
 
-jig itself is this case; see [`.jig/versioning.md`](../../.jig/versioning.md). Its axis is "what an installation pays", and it carries two hard rules different from the default ("a silent behavior change is `major`", "any `migration-manual` block makes it `major`") along with a public interface list.
+jig itself is this case; see [`.jig/versioning.md`](../../.jig/versioning.md). Its axis is "what an installation pays", and it carries two hard rules different from the default ("a silent incompatible contract break is `major`", "any `migration-manual` block makes it `major`") along with a public interface list.
 
 ## Related
 

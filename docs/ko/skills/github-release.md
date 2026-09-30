@@ -1,6 +1,6 @@
 # GitHub Release
 
-<!-- jig:skill-source-digest efc402cb3c591175bf2de17566ba8f6f380f8e4a -->
+<!-- jig:skill-source-digest f138ac9e11b4a3172676233be4bb7787224436e2 -->
 
 [English](../../en/skills/github-release.md) · [스킬 index](index.md) · [버전 판정 기준](../version-rubric.md)
 
@@ -45,6 +45,8 @@ sequenceDiagram
 ## Release note와 migration
 
 commit prefix가 note section을 만들고 body가 현지화된 `Summary`의 입력이 됩니다. migration section은 downstream project의 조치가 필요할 때만 있습니다. `migration-auto`는 멱등적 기계 작업, `migration-manual`은 사람의 판단입니다. marker는 줄 전체일 때만 유효하고 manual block은 project rubric에 따라 version을 올릴 수 있습니다.
+
+기본/fallback 기준은 호환되는 스킬·기본 응답 개선을 `minor`, 문구 정리와 문서화된 동작 복구를 `patch`, 비호환 계약 파괴나 수동 전환을 `major`로 판정합니다. 기존 프로젝트의 rubric은 우선하며 업데이트로 덮어쓰지 않습니다.
 
 ## 읽기·변경 범위
 
