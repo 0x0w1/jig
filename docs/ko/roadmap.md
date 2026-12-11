@@ -24,7 +24,7 @@ jig 초기 버전은 **개인 사이드 프로젝트의 CLI 에이전트 하네�
 - 준수 검증 스킬 1종: `conformance-audit`(도입 기준선부터 이력을 절차와 대조, 읽기 전용, 위반 시 0이 아닌 종료 코드, CI 실행 가능)
 - 로컬 가드 2층, 전 CLI 공통: `github-sync`가 설치하는 git `pre-push` hook + push 명령을 실행 전에 검사하는 PreToolUse hook(`--no-verify` 우회 차단). 후자는 Claude Code 플러그인 안에 들어 있고, Codex(`.codex/hooks.json`)와 Antigravity(`.agents/hooks.json`)에는 `github-sync`가 네이티브 hook 항목으로 설치한다. 셋 모두 하나의 `guard-push.sh` 원본을 실행한다. 두 겹 모두 `main`으로 가는 길을 `develop:main`과 `hotfix/<slug>:main` 둘로만 허용
 - 릴리즈 이전에 시작하는 판정: `develop-task-flow`가 squash 커밋마다 `Release-Grade` trailer를 기록하고, `github-release`가 범위 내 최고값을 내리지 않는 하한으로 삼는다. 기준 파일의 `## Interface Paths` 표에서 계산한 참고용 바닥이 함께 쓰인다
-- 배포 방식: 마켓플레이스 항목 하나가 두 플러그인 호스트를 담당한다(`jig@jig`, Claude Code는 `/jig:<skill>`, Codex는 `jig:<skill>`). 플러그인 시스템이 없는 Antigravity만 `jig-` prefix 스킬 파일
+- 배포 방식: 마켓플레이스 항목 하나가 두 플러그인 호스트를 담당한다(`jig@jig`, Claude Code는 `/jig:<skill>`, Codex는 `jig:<skill>`). 플러그인과 파일 설치를 지원하는 Antigravity만 `jig-` prefix 스킬 파일
 
 병합 흐름은 **하나뿐이다**: 로컬 `git merge --squash` → `develop` 직접 push, Pull Request 없음. 팀 흐름은 아래 C 후보로 보류돼 있다.
 

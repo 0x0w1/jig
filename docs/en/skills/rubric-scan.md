@@ -1,8 +1,10 @@
 # Rubric Scan
 
-<!-- jig:skill-source-digest 8c22ac27239c699a50f04d12c2cfebe2cc6ad613 -->
+<!-- jig:skill-source-digest 02c1d76a2ba0e9243c69e24ee573a27440cd7bc0 -->
 
 [한국어](../../ko/skills/rubric-scan.md) · [Skill index](index.md) · [Version rubric](../version-rubric.md)
+
+In plugin installs, locate the catalog in the version rubric skill next to the loaded scan skill. This works with the prefixed Antigravity directory and the shared Claude Code and Codex package.
 
 ## Overview
 

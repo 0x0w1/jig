@@ -14,7 +14,7 @@ Run it before setting a rubric for the first time, or when a project has changed
 The catalog is the set of rubric drafts shipped alongside `version-rubric`. Resolve its directory in this order and stop at the first hit:
 
 1. `JIG_RUBRIC_CATALOG` environment variable (session-only override).
-2. `${CLAUDE_PLUGIN_ROOT}/skills/version-rubric/rubrics` (Claude Code plugin install).
+2. In a plugin install, resolve the catalog relative to the loaded `rubric-scan` skill directory. Look for sibling `../version-rubric/rubrics` (Claude Code and Codex) or `../jig-version-rubric/rubrics` (Antigravity). If Claude Code supplies `CLAUDE_PLUGIN_ROOT`, its `skills/version-rubric/rubrics` is also valid.
 3. `.agents/skills/jig-version-rubric/rubrics` (Codex and Antigravity project install).
 4. `skills/version-rubric/rubrics` (running inside the jig repository itself).
 5. `~/.agents/skills/jig-version-rubric/rubrics` or `~/.gemini/config/skills/jig-version-rubric/rubrics` (user-scope install).

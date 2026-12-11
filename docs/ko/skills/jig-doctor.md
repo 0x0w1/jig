@@ -1,6 +1,6 @@
 # jig Doctor
 
-<!-- jig:skill-source-digest afa553fca66f9fe881dad9124810543e8eaf5de7 -->
+<!-- jig:skill-source-digest 3f16d65a3e3a57b122264761eb9e702e5c9eb035 -->
 
 [English](../../en/skills/jig-doctor.md) · [스킬 index](index.md)
 
@@ -20,7 +20,7 @@ setup·update 후, version·skill 선택이 다르게 보일 때, release 전, p
 
 ## Inventory 모델
 
-Claude Code plugin project·local·user·managed, Claude standalone project·user, user-global Codex plugin, Codex legacy files project·global, Antigravity project·global의 11개 row를 독립적으로 점검합니다. rules 파일은 jig managed block이 있을 때만 설치 증거이고, Codex plugin은 저장소가 아니라 Codex 자체 설정으로 판정합니다. standalone root는 ledger·provenance 또는 보수적 legacy identity가 소유권을 증명해야 합니다.
+Claude Code plugin project·local·user·managed, Claude standalone project·user, user-global Codex plugin, Codex legacy files project·global, Antigravity 사용자 전역 플러그인과 파일 설치 project·global의 12개 row를 독립적으로 점검합니다. rules 파일은 jig managed block이 있을 때만 설치 증거이고, Codex plugin은 저장소가 아니라 Codex 자체 설정으로 판정합니다. Antigravity 플러그인은 `agy plugin list --json`이 보고한 디렉터리에서 공식 manifest를 확인합니다. standalone root는 ledger·provenance 또는 보수적 legacy identity가 소유권을 증명해야 합니다.
 
 standalone 상태는 `verified`, `legacy-unledgered`, `ledger-invalid`, `partial`, `provenance-conflict`, `non-owned`, `source-mirror`, `absent`로 구분합니다. 사용자가 작성한 `non-owned` root는 jig defect가 아닙니다.
 
@@ -28,7 +28,7 @@ standalone 상태는 `verified`, `legacy-unledgered`, `ledger-invalid`, `partial
 
 ```mermaid
 flowchart TD
-    Inventory[11개 target·scope row inventory] --> Instances{jig 설치본 감지?}
+    Inventory[12개 target·scope row inventory] --> Instances{jig 설치본 감지?}
     Instances -- No --> ReportAbsent[미설치와 skip된 증거 보고]
     Instances -- Yes --> PerInstance[instance별 version·selection·drift·provenance·migration 점검]
     PerInstance --> Project{project scope가 현재 worktree에 속함?}
@@ -43,7 +43,7 @@ flowchart TD
 
 ## 읽기 범위와 외부 점검
 
-plugin settings, standalone ledger·provenance, managed block·version stamp, release metadata, payload catalog, Git branch 관계, protection·ruleset, `.git/hooks/pre-push`, `.codex/hooks.json`·`.agents/hooks.json`의 네이티브 hook 항목, local Git config, `.jig/versioning.md`, legacy release 파일, label, `.bak` leftover를 읽습니다. `gh`, `git`, 배포된 standalone inspector, `github-sync`의 `manage-native-hooks.sh status`를 호출할 수 있지만 모두 read-only입니다.
+plugin settings, standalone ledger·provenance, managed block·version stamp, release metadata, payload catalog, Git branch 관계, protection·ruleset, `.git/hooks/pre-push`, `.codex/hooks.json`·`.agents/hooks.json`의 네이티브 hook 항목, local Git config, `.jig/versioning.md`, legacy release 파일, label, `.bak` leftover를 읽습니다. `agy plugin list --json`, `gh`, `git`, 배포된 standalone inspector, `github-sync`의 `manage-native-hooks.sh status`를 호출할 수 있지만 모두 read-only입니다.
 
 ## 안전·실패 처리
 

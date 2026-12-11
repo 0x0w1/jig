@@ -48,7 +48,7 @@ codex plugin marketplace add 0x0w1/jig
 codex plugin add jig@jig
 ```
 
-**Antigravity CLI** — no plugin system, so run the installer from the repository root.
+**Antigravity CLI** — run the file installer from the repository root.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0x0w1/jig/main/install.sh \
@@ -68,7 +68,7 @@ One run settles four things.
 3. Converges the `main` and `develop` branches through `github-sync`, and asks before setting up branch protection — optional, since GitHub allows it on public repositories and on private ones only with a paid plan
 4. Checks the installation with `jig-doctor`
 
-`github-sync` installs the tracked pre-push guard source through its shipped manager instead of asking the agent to rewrite hook code. Codex does not run a plugin's own hooks, so on Codex and Antigravity it also adds the same `PreToolUse` push guard as a native hook entry (`.codex/hooks.json`, `.agents/hooks.json`); Codex runs it after you trust it once in `/hooks`. Before uninstalling jig from a project, run `github-sync` cleanup so the clone-local jig hooks are removed and any backed-up user hook is restored.
+`github-sync` installs the tracked pre-push guard source through its shipped manager instead of asking the agent to rewrite hook code. For Codex and Antigravity file installs, it also adds a repository `PreToolUse` entry in `.codex/hooks.json` or `.agents/hooks.json`. In Codex, review the project hook in `/hooks` before trusting it. Before uninstalling jig from a project, run `github-sync` cleanup so the clone-local jig hooks are removed and any backed-up user hook is restored.
 
 ### 3. Verify
 
@@ -78,7 +78,7 @@ From there, call a skill by name or just say what you want; the agent picks it.
 
 ## Skills
 
-Unlike a plain collection of skills, jig converges *repository state* — the branch model, branch protection, release discipline — and not only session procedures, then manages the install afterwards with `jig-update` and `jig-doctor`. One procedure source (`skills/`) is rendered into each CLI's native format: one plugin for Claude Code and Codex, `jig-` prefixed files for Antigravity.
+Unlike a plain collection of skills, jig converges *repository state* — the branch model, branch protection, release discipline — and not only session procedures, then manages the install afterwards with `jig-update` and `jig-doctor`. One procedure source (`skills/`) is rendered into each CLI's native format: one plugin for Claude Code and Codex, and `jig-` prefixed skills for Antigravity. Antigravity can also install them as a [user-global plugin](docs/en/installation.md#native-plugin).
 
 | Skill | Role |
 |---|---|

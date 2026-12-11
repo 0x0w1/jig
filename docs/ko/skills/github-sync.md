@@ -1,6 +1,6 @@
 # GitHub Sync
 
-<!-- jig:skill-source-digest f540337856ad091c0c24956d31be7dc804ec0b91 -->
+<!-- jig:skill-source-digest 095a88db8cf25279ad278045d928348320d2998a -->
 
 [English](../../en/skills/github-sync.md) · [스킬 index](index.md) · [GitHub 저장소 설정](../github-repository-settings.md)
 
@@ -65,7 +65,7 @@ local guard는 `main`·`develop` 삭제와 non-fast-forward push를 막고 `main
 
 helper는 원자적으로 설치하고 jig 소유 설치본의 drift를 복구하며 `core.hooksPath`가 설정돼 있으면 설치를 거부합니다. marker가 없는 사용자 hook은 명시적 확인 없이 교체하지 않습니다. 교체가 승인되면 `.git/hooks/pre-push.jig-user-backup`으로 보존합니다.
 
-두 번째 겹은 `scripts/manage-native-hooks.sh`입니다. Codex는 플러그인 자체의 hook을 실행하지 않으므로, 감지된 호스트마다 hook 항목 하나를 추가합니다 — Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`. 이 항목은 모든 shell 명령 앞에서 guard를 실행하므로, git hook이 거부할 push나 `--no-verify`가 붙은 push는 실행 전에 거부됩니다. Codex는 Codex 설정에 jig 플러그인이 설치돼 있거나 legacy `AGENTS.md` 스탬프가 있으면 감지되고, Antigravity는 `GEMINI.md` 스탬프로 감지됩니다.
+두 번째 겹은 `scripts/manage-native-hooks.sh`입니다. 저장소별 적용을 위해 감지된 호스트마다 hook 항목 하나를 추가합니다 — Codex는 `.codex/hooks.json`, Antigravity는 `.agents/hooks.json`. 이 항목은 모든 shell 명령 앞에서 guard를 실행하므로, git hook이 거부할 push나 `--no-verify`가 붙은 push는 실행 전에 거부됩니다. Codex는 Codex 설정에 jig 플러그인이 설치돼 있거나 legacy `AGENTS.md` 스탬프가 있으면 감지되고, Antigravity는 `GEMINI.md` 스탬프로 감지됩니다.
 
 manager는 배포된 `assets/guard-push.sh`를 `<git common dir>/jig/guard-push.sh`로 clone-local 복사하고 항목이 그곳을 가리키게 합니다. 덕분에 jig가 플러그인으로 왔든 스킬 파일로 왔든 같은 항목이 동작하고 플러그인 업그레이드에도 살아남습니다. 항목은 실행 시점에 그 경로를 해석하며 복사본이 없으면 통과시킵니다. 파일 안의 다른 항목은 보존합니다. 병합에는 `jq`가 필요하고, 없으면 새 파일만 씁니다. Codex는 사용자가 `/hooks`에서 한 번 검토한 뒤에만 hook을 실행하므로 보고서가 매번 이를 알립니다. project scope에만 설치합니다.
 
@@ -102,3 +102,5 @@ branch 생성·현재 상태, branch별 protection 상태(이미 충족·보장 
 - [GitHub 저장소 설정](../github-repository-settings.md)
 
 - [`plan-protection.sh`](../../../skills/github-sync/scripts/plan-protection.sh)·[`protection-request.jq`](../../../skills/github-sync/scripts/protection-request.jq): 로컬 요청 생성·보수적 GET→PUT 변환
+
+최신 Codex는 플러그인에 포함된 hook도 발견합니다. `/hooks`에 두 항목이 표시되면 프로젝트 hook을 검토한 뒤 신뢰합니다.

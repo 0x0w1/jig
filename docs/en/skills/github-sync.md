@@ -1,6 +1,6 @@
 # GitHub Sync
 
-<!-- jig:skill-source-digest f540337856ad091c0c24956d31be7dc804ec0b91 -->
+<!-- jig:skill-source-digest 095a88db8cf25279ad278045d928348320d2998a -->
 
 [한국어](../../ko/skills/github-sync.md) · [Skill index](index.md) · [Repository settings](../github-repository-settings.md)
 
@@ -65,7 +65,7 @@ The local guard blocks deletion and non-fast-forward pushes to `main`/`develop`,
 
 The helper installs atomically, repairs a jig-owned drifted copy, and refuses a configured `core.hooksPath`. It never replaces an unmarked user hook without explicit confirmation. If replacement is approved, it preserves that hook as `.git/hooks/pre-push.jig-user-backup`.
 
-The second layer is `scripts/manage-native-hooks.sh`. Codex does not run a plugin's own hooks, so for each detected host it adds one hook entry — `.codex/hooks.json` for Codex, `.agents/hooks.json` for Antigravity — that runs the guard before any shell command; a push the git hook would refuse, or one carrying `--no-verify`, is refused before it runs. Codex counts as detected when the Codex configuration shows the jig plugin installed or the legacy `AGENTS.md` stamp is present; Antigravity counts on its `GEMINI.md` stamp.
+The second layer is `scripts/manage-native-hooks.sh`. For repository-scoped enforcement, for each detected host it adds one hook entry — `.codex/hooks.json` for Codex, `.agents/hooks.json` for Antigravity — that runs the guard before any shell command; a push the git hook would refuse, or one carrying `--no-verify`, is refused before it runs. Codex counts as detected when the Codex configuration shows the jig plugin installed or the legacy `AGENTS.md` stamp is present; Antigravity counts on its `GEMINI.md` stamp.
 
 The manager copies the shipped `assets/guard-push.sh` clone-local to `<git common dir>/jig/guard-push.sh` and points the entry there, so one entry works whether jig arrived as a plugin or as skill files and survives a plugin upgrade. The entry resolves that path at run time and passes when the copy is absent. Other entries in either file are preserved; merging needs `jq`, and without it the manager writes only a fresh file. Codex runs a hook only after the user reviews it once in `/hooks`; the report says so every time. Project scope only.
 
@@ -102,3 +102,5 @@ The report lists branch creation/current state, protection per branch as already
 - [GitHub repository settings](../github-repository-settings.md)
 
 - [`plan-protection.sh`](../../../skills/github-sync/scripts/plan-protection.sh) and [`protection-request.jq`](../../../skills/github-sync/scripts/protection-request.jq): local request planning and conservative GET-to-PUT conversion
+
+Recent Codex versions can also discover the bundled plugin hook. If both entries appear in `/hooks`, review and trust the project hook.

@@ -43,4 +43,4 @@ Setup binds the repository to the right GitHub identity, normal work lands on `d
 | Choose a rubric | [`rubric-scan`](rubric-scan.md) | `/jig:rubric-scan` | `jig:rubric-scan` | `jig-rubric-scan` |
 | Write the rubric | [`version-rubric`](version-rubric.md) | `/jig:version-rubric` | `jig:version-rubric` | `jig-version-rubric` |
 
-Claude Code and Codex both install the `jig` plugin and name its skills through the plugin namespace; only the leading slash differs. Antigravity has no plugin system and uses `jig-`-prefixed skill directories, except names already beginning with `jig-` are not prefixed twice.
+Claude Code and Codex both install the `jig` plugin and name its skills through the plugin namespace; only the leading slash differs. Antigravity offers a plugin and a file installer. Both use `jig-`-prefixed skill directories, except names already beginning with `jig-` are not prefixed twice.

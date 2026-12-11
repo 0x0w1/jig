@@ -1,6 +1,6 @@
 # jig Doctor
 
-<!-- jig:skill-source-digest afa553fca66f9fe881dad9124810543e8eaf5de7 -->
+<!-- jig:skill-source-digest 3f16d65a3e3a57b122264761eb9e702e5c9eb035 -->
 
 [한국어](../../ko/skills/jig-doctor.md) · [Skill index](index.md)
 
@@ -20,7 +20,7 @@ Use it after setup or update, when versions or skill selections look inconsisten
 
 ## Inventory model
 
-The inventory covers eleven independent rows: Claude Code plugin project/local/user/managed, Claude standalone project/user, the user-global Codex plugin, Codex legacy files project/global, and Antigravity project/global. A rules file counts only when it contains the jig managed block, and the Codex plugin counts on Codex's own configuration rather than on anything in the repository. A standalone root counts only when ledger/provenance or the conservative legacy identity proves ownership.
+The inventory covers twelve independent rows: Claude Code plugin project/local/user/managed, Claude standalone project/user, the user-global Codex plugin, Codex legacy files project/global, the user-global Antigravity plugin, and Antigravity files project/global. A rules file counts only when it contains the jig managed block, and the Codex plugin counts on Codex's own configuration rather than on anything in the repository. The native Antigravity plugin requires a matching official manifest in the directory reported by `agy plugin list --json`. A standalone root counts only when ledger/provenance or the conservative legacy identity proves ownership.
 
 Standalone states include `verified`, `legacy-unledgered`, `ledger-invalid`, `partial`, `provenance-conflict`, `non-owned`, `source-mirror`, and `absent`. A user-authored `non-owned` root is not a jig defect.
 
@@ -28,7 +28,7 @@ Standalone states include `verified`, `legacy-unledgered`, `ledger-invalid`, `pa
 
 ```mermaid
 flowchart TD
-    Inventory[Inventory all eleven target/scope rows] --> Instances{Detected jig instances?}
+    Inventory[Inventory all twelve target/scope rows] --> Instances{Detected jig instances?}
     Instances -- No --> ReportAbsent[Report absent and skipped evidence]
     Instances -- Yes --> PerInstance[Check version, selection, drift, provenance, migrations per instance]
     PerInstance --> Project{Project-scoped instance belongs to current worktree?}
@@ -39,11 +39,11 @@ flowchart TD
     Delegate --> Report
 ```
 
-Both plugin payloads are host-managed and are not compared with file payload tags. Codex now installs the same plugin the Claude Code host does; a `.agents/skills/jig-*` Codex installation is legacy and is reported with its migration to the plugin. Versioned file installations are compared against the matching release's `dist/files.tsv`; missing files, drift, and leftovers are reported separately.
+Plugin payloads are host-managed and are not compared with file payload tags. Codex now installs the same plugin the Claude Code host does; a `.agents/skills/jig-*` Codex installation is legacy and is reported with its migration to the plugin. Versioned file installations are compared against the matching release's `dist/files.tsv`; missing files, drift, and leftovers are reported separately.
 
 ## Reads and external checks
 
-The skill reads plugin settings, standalone ledgers/provenance, managed blocks and version stamps, release metadata, payload catalogs, Git branch relations, protection/rulesets, `.git/hooks/pre-push`, the native hook entries in `.codex/hooks.json` and `.agents/hooks.json`, local Git config, `.jig/versioning.md`, legacy release files, labels, and `.bak` leftovers. It may call `gh`, `git`, the shipped standalone inspector, and `manage-native-hooks.sh status` from `github-sync`, all read-only.
+The skill reads plugin settings, standalone ledgers/provenance, managed blocks and version stamps, release metadata, payload catalogs, Git branch relations, protection/rulesets, `.git/hooks/pre-push`, the native hook entries in `.codex/hooks.json` and `.agents/hooks.json`, local Git config, `.jig/versioning.md`, legacy release files, labels, and `.bak` leftovers. It may call `agy plugin list --json`, `gh`, `git`, the shipped standalone inspector, and `manage-native-hooks.sh status` from `github-sync`, all read-only.
 
 ## Safety and failure behavior
 

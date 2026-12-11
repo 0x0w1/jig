@@ -24,7 +24,7 @@ What separates it from a plain skill marketplace:
 - one conformance skill: `conformance-audit` (judges the history against the procedure from an adoption baseline; read-only, exits non-zero, runs in CI)
 - two layers of local guard on every CLI: the git `pre-push` hook `github-sync` installs, and a PreToolUse hook that inspects the push command before it runs (blocks the `--no-verify` bypass) — shipped inside the Claude Code plugin, and installed by `github-sync` as a native hook entry for Codex (`.codex/hooks.json`) and Antigravity (`.agents/hooks.json`), all three running the one `guard-push.sh` source. Both layers allow exactly two ways onto `main`: `develop:main` and `hotfix/<slug>:main`
 - grading that starts before the release: `develop-task-flow` records a `Release-Grade` trailer on each squash commit, and `github-release` takes the highest one in the range as a floor it never lowers, alongside the advisory floor computed from the rubric's `## Interface Paths` table
-- distribution: one plugin marketplace entry serving both plugin hosts (`jig@jig`, namespaced `/jig:<skill>` on Claude Code and `jig:<skill>` on Codex), `jig-` prefixed skill files for Antigravity, which has no plugin system
+- distribution: one plugin marketplace entry serving both plugin hosts (`jig@jig`, namespaced `/jig:<skill>` on Claude Code and `jig:<skill>` on Codex), `jig-` prefixed skill files for Antigravity, available as a native plugin or through the file installer
 
 There is **only one merge flow**: a local `git merge --squash` and a direct push to `develop`, no pull requests. A team flow is deferred as candidate C below.
 

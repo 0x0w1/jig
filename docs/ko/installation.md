@@ -8,7 +8,7 @@ jig는 지원하는 CLI마다 **설치 경로가 다릅니다.** 한 번에 전�
 |---|---|---|---|
 | Claude Code | 플러그인 마켓플레이스 | `jig` 플러그인 | Claude Code 호스트 |
 | Codex | 플러그인 마켓플레이스 | `jig` 플러그인 | Codex 호스트 |
-| Antigravity CLI | `install.sh` | `.agents/skills/jig-*` 파일 | jig installer |
+| Antigravity CLI | `install.sh` 또는 `agy plugin install` | 스킬 파일 또는 플러그인 | installer 또는 호스트 |
 
 명령만 필요하면 [README의 빠른 시작](../../README.ko.md#빠른-시작)을 보세요. 이 문서는 각 방식이 **무엇을 어디에 설치하고 이후 어떻게 관리되는지**를 설명합니다.
 
@@ -121,7 +121,7 @@ enabled = true
 
 ### push 가드
 
-Codex는 플러그인 자체의 hook을 실행하지 않으므로 `PreToolUse` push 가드는 플러그인에 실려 가지 않습니다. 대신 `jig:github-sync`가 `.codex/hooks.json`에 저장소 hook 항목을 설치하고, 그 항목이 clone-local guard 복사본을 가리킵니다. Codex는 비관리 hook을 `/hooks`에서 한 번 검토·신뢰한 뒤에만 실행합니다.
+`jig:github-sync`가 `.codex/hooks.json`에 프로젝트 push 가드를 설치합니다. 최신 Codex는 플러그인에 포함된 hook도 발견합니다. `/hooks`에 둘 다 표시되면 프로젝트 항목을 검토하고 신뢰합니다.
 
 ### 버전 관리
 
@@ -153,7 +153,7 @@ v0.22.0 이전에는 installer가 `jig-` prefix 스킬 파일을 `.agents/skills
 
 ### 설치되는 것
 
-Antigravity에는 플러그인 시스템이 없어 installer가 파일을 복사합니다.
+파일 설치는 선택한 스킬을 복사하고 범위별 버전 stamp를 관리합니다.
 
 project scope:
 
@@ -178,6 +178,17 @@ Antigravity CLI는 워크스페이스 루트의 `GEMINI.md`를 규칙 파일로 
 ### 버전 관리와 제거
 
 설치 버전과 스킬 구성은 `GEMINI.md`의 managed block 안에 스탬프되고 `jig-update`가 이 스탬프를 읽어 같은 구성으로 최신 릴리즈에 재설치합니다. 제거할 때는 `jig-github-sync`로 guard를 먼저 정리하고 `.agents/skills/jig-*`를 지운 뒤 `GEMINI.md`에서 jig marker 사이 구간만 지웁니다.
+
+### 네이티브 플러그인
+
+모든 jig 스킬을 사용자 전역에 설치하려면 `<tag>` 자리에 `v0.25.0` 이상의 릴리즈 태그를 넣습니다.
+
+```bash
+agy plugin install https://github.com/0x0w1/jig/tree/<tag>/dist/antigravity-plugin/jig
+agy plugin list --json
+```
+
+`/jig-update`를 포함해 파일 설치와 같은 명령을 씁니다. 스킬이 중복되지 않도록 한 workspace에서는 설치 방식 하나를 선택합니다. 플러그인은 스킬을 배포하며, `jig-setup`은 저장소 설정과 Git pre-push 가드를 설치할 수 있습니다. Antigravity 프로젝트 `PreToolUse` 가드는 프로젝트 `GEMINI.md`가 있는 관리 파일 설치에서 설정합니다. 업데이트는 `/jig-update`를 실행하거나 새 릴리즈 태그에서 다시 설치합니다.
 
 ---
 
@@ -208,6 +219,8 @@ installer는 Antigravity 전용입니다. Claude Code와 Codex는 각자의 플�
 jig는 `jig` 플러그인 이름과 `jig-`로 시작하는 스킬 이름만 점유합니다. 직접 만든 스킬에 `jig-` prefix만 쓰지 않으면 충돌하지 않습니다. Claude Code는 호스트가 네임스페이스를 붙이므로 이름이 같아도 양쪽 모두 남습니다.
 
 ### 멱등성
+
+파일을 변경하기 전에 카탈로그, 선택한 스킬과 규칙 파일을 모두 다운로드합니다. 반영에 실패하면 이전 파일과 백업을 복원합니다.
 
 installer는 쓰기 전에 현재 상태를 먼저 확인하고 이미 원하는 상태면 `PASS` 로그만 남기고 건너뜁니다. 변경이 필요한 파일은 `.bak` 백업을 만든 뒤 교체합니다.
 
@@ -274,6 +287,7 @@ sh install.sh --target antigravity --scope project --configure-git-user
 sh install.sh --target antigravity --scope project \
   --git-user-name "Your Name" --git-user-email "your@email.com"
 ```
+
 
 ---
 

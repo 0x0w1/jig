@@ -43,4 +43,4 @@ flowchart LR
 | rubric 추천 | [`rubric-scan`](rubric-scan.md) | `/jig:rubric-scan` | `jig:rubric-scan` | `jig-rubric-scan` |
 | rubric 작성 | [`version-rubric`](version-rubric.md) | `/jig:version-rubric` | `jig:version-rubric` | `jig-version-rubric` |
 
-Claude Code와 Codex는 같은 `jig` 플러그인을 설치하고 plugin namespace로 스킬을 부릅니다. 앞의 슬래시만 다릅니다. Antigravity는 플러그인 시스템이 없어 `jig-` prefix 디렉터리를 사용하며, 이미 `jig-`로 시작하는 이름에는 prefix를 중복하지 않습니다.
+Claude Code와 Codex는 같은 `jig` 플러그인을 설치하고 plugin namespace로 스킬을 부릅니다. 앞의 슬래시만 다릅니다. Antigravity는 플러그인과 파일 설치 모두에서 `jig-` prefix 디렉터리를 사용하며, 이미 `jig-`로 시작하는 이름에는 prefix를 중복하지 않습니다.

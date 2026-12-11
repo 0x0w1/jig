@@ -141,6 +141,12 @@ require_text "dist/claude-code-plugin/jig/skills/conformance-audit/SKILL.md" "Wh
 sh scripts/test-update-claude-standalone.sh
 sh scripts/test-doctor-installation-inventory.sh
 sh scripts/test-install-skill-aliases.sh
+sh scripts/test-install-antigravity-transaction.sh
+require_text dist/antigravity-plugin/jig/plugin.json 'https://github.com/0x0w1/jig'
+diff -r dist/antigravity/.agents/skills dist/antigravity-plugin/jig/skills
+[ ! -e dist/antigravity-plugin/jig/hooks.json ] || fail "Antigravity's user-global plugin must ship only skills"
+require_text examples/install-codex.sh 'codex plugin marketplace add 0x0w1/jig'
+require_text examples/install-codex.sh 'codex plugin add jig@jig'
 sh scripts/test-pre-push-manager.sh
 sh scripts/test-guard-push.sh
 sh scripts/test-native-hook-manager.sh

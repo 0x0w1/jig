@@ -48,7 +48,7 @@ codex plugin marketplace add 0x0w1/jig
 codex plugin add jig@jig
 ```
 
-**Antigravity CLI** — 플러그인 시스템이 없어 저장소 루트에서 installer를 실행합니다.
+**Antigravity CLI** — 저장소 루트에서 파일 installer를 실행합니다.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0x0w1/jig/main/install.sh \
@@ -68,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/0x0w1/jig/main/install.sh \
 3. `github-sync`로 `main`·`develop` 브랜치 수렴, branch protection은 물어보고 적용 (public 저장소는 무료, private은 유료 플랜에서만 가능한 선택 기능)
 4. `jig-doctor`로 설치 상태 점검
 
-`github-sync`는 agent가 hook 코드를 다시 작성하게 하지 않고 배포된 manager가 추적하는 pre-push guard 원본을 설치합니다. Codex는 플러그인 자체의 hook을 실행하지 않으므로, Codex와 Antigravity에서는 같은 `PreToolUse` push 가드를 네이티브 hook 항목(`.codex/hooks.json`, `.agents/hooks.json`)으로도 추가합니다. Codex는 `/hooks`에서 한 번 신뢰하면 실행됩니다. 프로젝트에서 jig를 제거하기 전에는 `github-sync` cleanup을 실행해 clone-local jig hook들을 제거하고 백업된 사용자 hook이 있으면 복원합니다.
+`github-sync`는 agent가 hook 코드를 다시 작성하게 하지 않고 배포된 manager가 추적하는 pre-push guard 원본을 설치합니다. Codex와 Antigravity 파일 설치에서는 저장소에 `PreToolUse` 항목(`.codex/hooks.json` 또는 `.agents/hooks.json`)도 추가합니다. Codex에서는 `/hooks`에서 프로젝트 hook을 검토하고 신뢰할 수 있습니다. 프로젝트에서 jig를 제거하기 전에는 `github-sync` cleanup을 실행해 clone-local jig hook들을 제거하고 백업된 사용자 hook이 있으면 복원합니다.
 
 ### 3. 확인
 
@@ -78,7 +78,7 @@ curl -fsSL https://raw.githubusercontent.com/0x0w1/jig/main/install.sh \
 
 ## 스킬
 
-jig는 일반 스킬 모음과 달리 세션 절차만 배포하지 않습니다. 브랜치 모델·branch protection·릴리즈 규율이라는 *저장소 상태*를 함께 수렴하고 설치 이후를 `jig-update`와 `jig-doctor`로 관리합니다. 하나의 절차 원본(`skills/`)을 각 CLI의 네이티브 형식으로 렌더링합니다 — Claude Code와 Codex는 같은 플러그인, Antigravity는 `jig-` prefix 파일입니다.
+jig는 일반 스킬 모음과 달리 세션 절차만 배포하지 않습니다. 브랜치 모델·branch protection·릴리즈 규율이라는 *저장소 상태*를 함께 수렴하고 설치 이후를 `jig-update`와 `jig-doctor`로 관리합니다. 하나의 절차 원본(`skills/`)을 각 CLI의 네이티브 형식으로 렌더링합니다 — Claude Code와 Codex는 같은 플러그인을 사용하고 Antigravity는 `jig-` prefix 스킬을 읽습니다. Antigravity는 [사용자 전역 플러그인](docs/ko/installation.md#네이티브-플러그인)으로도 설치할 수 있습니다.
 
 | 스킬 | 역할 |
 |---|---|

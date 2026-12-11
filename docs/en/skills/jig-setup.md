@@ -1,6 +1,6 @@
 # jig Setup
 
-<!-- jig:skill-source-digest 8884dfdb84e0648c682bd13f4d5c0000e1877fb2 -->
+<!-- jig:skill-source-digest b350835ea8ef60677a16d38edd15f9cc6c7162a4 -->
 
 [한국어](../../ko/skills/jig-setup.md) · [Skill index](index.md) · [Documentation home](../index.md)
 
@@ -48,7 +48,7 @@ flowchart TD
     Sync --> Doctor[Run jig-doctor]
 ```
 
-For Claude Code and Codex, repair means ensuring `jig@jig` is installed and enabled in that host; when it is missing, the skill hands over the two plugin commands rather than installing files. For Antigravity, it reruns the installer only when the managed stamp or `jig-setup` payload is incomplete, preserving the stamped selection.
+For Claude Code and Codex, repair means ensuring `jig@jig` is installed and enabled in that host; when it is missing, the skill hands over the two plugin commands rather than installing files. Antigravity setup accepts the official enabled native plugin. For an incomplete file installation it reruns the installer with the stamped selection.
 
 ## Reads and writes
 

@@ -27,6 +27,8 @@ SKILLS_INPUT="${JIG_SKILLS:-}"
 SELECTED_SKILLS=""
 MANIFEST_TMP=""
 FILES_TMP=""
+INSTALL_STAGE=""
+INSTALL_APPLYING=0
 INSTALLED_FILES=""
 VERIFIED_GITHUB_ACCOUNT=""
 SYNCED_GIT_CONFIG=""
@@ -37,7 +39,7 @@ print_help() {
   cat <<'EOF'
 jig - repository procedures for AI agent CLIs: same cut, every project
 
-This installer covers Antigravity, the one supported CLI with no plugin system.
+This installer manages Antigravity file installations. Antigravity also supports the jig plugin.
 Claude Code and Codex install the jig plugin from their own marketplaces instead.
 
   Claude Code:  /plugin marketplace add 0x0w1/jig
@@ -108,7 +110,7 @@ Managed files:
   Use --force to replace an existing managed file entirely when it does not already contain jig markers.
 
 Skill ownership:
-  antigravity has no plugin system, so its skill directories carry a jig- prefix
+  Antigravity file installations use skill directories with a jig- prefix
   (.agents/skills/jig-github-sync, ...) to stay clear of your own skill names.
 
 Project scope also syncs GitHub repository settings when gh is available:
@@ -243,17 +245,18 @@ stamp_jig_version() {
 }
 
 load_manifest() {
-  MANIFEST_TMP=$(mktemp)
+  INSTALL_STAGE=$(mktemp -d)
+  MANIFEST_TMP="$INSTALL_STAGE/manifest.tsv"
+  FILES_TMP="$INSTALL_STAGE/files.tsv"
   download_file "$REPO_RAW_URL/dist/manifest.tsv" "$MANIFEST_TMP"
-
-  # dist/files.tsv lists every file a skill ships, because a skill is a directory and not
-  # always a single SKILL.md. Releases older than the catalog have no such file; those
-  # payloads are single-file skills, so an absent list is a valid answer, not a failure.
-  FILES_TMP=$(mktemp)
-  if ! download_file "$REPO_RAW_URL/dist/files.tsv" "$FILES_TMP" 2>/dev/null; then
-    rm -f "$FILES_TMP"
-    FILES_TMP=""
-    log "Payload file list not published for this version: installing SKILL.md only."
+  if ! download_file "$REPO_RAW_URL/dist/files.tsv" "$FILES_TMP"; then
+    # Published releases before v0.9.0 only shipped SKILL.md.
+    if printf '%s\n' "$JIG_VERSION_STAMP" | grep -Eq '^v0\.[0-8]\.[0-9]+$'; then
+      FILES_TMP=""
+      log "Legacy single-file payload: installing SKILL.md only."
+    else
+      error "Could not download the payload catalog. Retry before installing any files."
+    fi
   fi
 }
 
@@ -262,14 +265,18 @@ manifest_skill_files() {
     printf 'SKILL.md\n'
     return 0
   fi
-  skill_file_list=$(awk -F '\t' -v name="$1" '
-    !/^#/ && NF >= 2 && $1 == name { print $2 }
-  ' "$FILES_TMP")
-  if [ -z "$skill_file_list" ]; then
-    printf 'SKILL.md\n'
-    return 0
-  fi
-  printf '%s\n' "$skill_file_list"
+  awk -F '\t' -v name="$1" '
+    !/^#/ && $1 == name {
+      if (NF != 2 || seen[$2]++) invalid = 1
+      count = split($2, parts, "/")
+      if (!count) invalid = 1
+      for (i = 1; i <= count; i++)
+        if (parts[i] !~ /^[A-Za-z0-9._-]+$/ || parts[i] ~ /^(\.|\.\.)$/ || parts[i] ~ /\.bak$/)
+          invalid = 1
+      print $2
+    }
+    END { if (invalid || !seen["SKILL.md"]) exit 1 }
+  ' "$FILES_TMP" || error "Invalid payload catalog entries for $1."
 }
 
 manifest_default_skills() {
@@ -368,45 +375,90 @@ resolve_github_profile_config() {
   [ -n "$GITHUB_HOST" ] || GITHUB_HOST="github.com"
 }
 
-copy_file_with_backup() {
-  copy_source_url="$1"
-  copy_destination="$2"
+assert_install_path() (
+  component="$1"
+  while [ "$component" != "." ] && [ "$component" != "/" ]; do
+    [ ! -L "$component" ] || error "Refusing symlink in installation path: $component"
+    component=$(dirname "$component")
+  done
+  [ ! -e "$1" ] || [ -f "$1" ] || error "Installation path is not a file: $1"
+)
 
-  copy_tmp=$(mktemp)
-  download_file "$copy_source_url" "$copy_tmp"
-
-  if [ ! -f "$copy_destination" ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      log "[dry-run] Would install missing file: $copy_destination"
-      rm -f "$copy_tmp"
-      return 0
-    fi
-
-    mkdir -p "$(dirname "$copy_destination")"
-    cp "$copy_tmp" "$copy_destination"
-    record_installed "$copy_destination"
-    rm -f "$copy_tmp"
+plan_install_file() {
+  plan_source="$1"
+  plan_destination="$2"
+  assert_install_path "$plan_destination"
+  if [ -f "$plan_destination" ] && cmp -s "$plan_source" "$plan_destination"; then
+    pass_task "unchanged file: $plan_destination"
     return 0
   fi
-
-  if cmp -s "$copy_tmp" "$copy_destination"; then
-    pass_task "unchanged file: $copy_destination"
-    rm -f "$copy_tmp"
-    return 0
-  fi
-
   if [ "$DRY_RUN" -eq 1 ]; then
-    log "[dry-run] Would update changed file: $copy_destination"
-    rm -f "$copy_tmp"
+    log "[dry-run] Would install or update file: $plan_destination"
     return 0
   fi
 
-  mkdir -p "$(dirname "$copy_destination")"
-  cp "$copy_destination" "$copy_destination.bak"
-  cp "$copy_tmp" "$copy_destination"
-  record_installed "$copy_destination"
-  rm -f "$copy_tmp"
+  assert_install_path "$plan_destination.bak"
+  plan_id=$(wc -l < "$INSTALL_STAGE/plan" | tr -d ' ')
+  cp -p "$plan_source" "$INSTALL_STAGE/$plan_id.new"
+  if [ -f "$plan_destination" ]; then
+    cp -p "$plan_destination" "$INSTALL_STAGE/$plan_id.old"
+    if [ -f "$plan_destination.bak" ]; then
+      cp -p "$plan_destination.bak" "$INSTALL_STAGE/$plan_id.bak"
+    fi
+  fi
+  printf '%s\n' "$plan_destination" >> "$INSTALL_STAGE/plan"
 }
+
+apply_install_files() {
+  INSTALL_APPLYING=1
+  apply_id=0
+  while IFS= read -r apply_destination; do
+    assert_install_path "$apply_destination"
+    assert_install_path "$apply_destination.bak"
+    mkdir -p "$(dirname "$apply_destination")"
+    printf '%s\n' "$apply_destination" >> "$INSTALL_STAGE/applied"
+    if [ -f "$INSTALL_STAGE/$apply_id.old" ]; then
+      cp -p "$INSTALL_STAGE/$apply_id.old" "$apply_destination.bak"
+    fi
+    cp "$INSTALL_STAGE/$apply_id.new" "$apply_destination"
+    record_installed "$apply_destination"
+    apply_id=$((apply_id + 1))
+  done < "$INSTALL_STAGE/plan"
+  INSTALL_APPLYING=0
+}
+
+restore_install_file() {
+  if [ -f "$1" ]; then
+    cp -p "$1" "$2"
+  else
+    rm -f "$2"
+  fi
+}
+
+cleanup_install() {
+  install_status=$?
+  trap - EXIT HUP INT TERM
+  if [ "$INSTALL_APPLYING" -eq 1 ]; then
+    warn "Restoring files after an incomplete installation."
+    restore_id=0
+    restore_failed=0
+    while IFS= read -r restore_destination; do
+      restore_install_file "$INSTALL_STAGE/$restore_id.old" "$restore_destination" || restore_failed=1
+      if [ -f "$INSTALL_STAGE/$restore_id.old" ]; then
+        restore_install_file "$INSTALL_STAGE/$restore_id.bak" "$restore_destination.bak" || restore_failed=1
+      fi
+      restore_id=$((restore_id + 1))
+    done < "$INSTALL_STAGE/applied"
+    if [ "$restore_failed" -eq 1 ]; then
+      error "Rollback was incomplete. Recovery copies are in $INSTALL_STAGE."
+    fi
+  fi
+  if [ -n "$INSTALL_STAGE" ]; then
+    rm -rf "$INSTALL_STAGE"
+  fi
+  exit "$install_status"
+}
+
 
 filter_managed_block_skills() {
   filter_target="$1"
@@ -439,31 +491,26 @@ extract_managed_block() {
   fi
 }
 
-install_managed_block() {
+plan_managed_block() {
   managed_source_url="$1"
   managed_destination="$2"
   managed_start_marker="$3"
   managed_end_marker="$4"
 
-  managed_source_tmp=$(mktemp)
-  managed_block_tmp=$(mktemp)
-  managed_new_tmp=$(mktemp)
+  managed_source_tmp="$INSTALL_STAGE/GEMINI.source"
+  managed_block_tmp="$INSTALL_STAGE/GEMINI.block"
+  managed_new_tmp="$INSTALL_STAGE/GEMINI.new"
+  assert_install_path "$managed_destination"
   download_file "$managed_source_url" "$managed_source_tmp"
+  grep -Fqx "$managed_start_marker" "$managed_source_tmp" &&
+    grep -Fqx "$managed_end_marker" "$managed_source_tmp" ||
+    error "Downloaded rules file is missing its managed block."
   stamp_jig_version "$managed_source_tmp"
   filter_managed_block_skills "$managed_source_tmp"
   extract_managed_block "$managed_source_tmp" "$managed_block_tmp" "$managed_start_marker" "$managed_end_marker"
 
   if [ ! -f "$managed_destination" ]; then
-    if [ "$DRY_RUN" -eq 1 ]; then
-      log "[dry-run] Would install missing managed file: $managed_destination"
-      rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
-      return 0
-    fi
-
-    mkdir -p "$(dirname "$managed_destination")"
-    cp "$managed_source_tmp" "$managed_destination"
-    record_installed "$managed_destination"
-    rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
+    plan_install_file "$managed_source_tmp" "$managed_destination"
     return 0
   fi
 
@@ -487,52 +534,16 @@ install_managed_block() {
       }
       !inside { print }
     ' "$managed_destination" > "$managed_new_tmp"
+  elif [ "$FORCE" -eq 1 ]; then
+    cp "$managed_source_tmp" "$managed_new_tmp"
   else
-    managed_action="append"
-    if [ "$FORCE" -eq 1 ]; then
-      managed_action="replace"
-      if [ "$DRY_RUN" -eq 1 ]; then
-        log "[dry-run] Would replace existing managed file: $managed_destination"
-        rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
-        return 0
-      fi
-
-      mkdir -p "$(dirname "$managed_destination")"
-      cp "$managed_destination" "$managed_destination.bak"
-      cp "$managed_source_tmp" "$managed_destination"
-      record_installed "$managed_destination"
-      rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
-      return 0
-    fi
-
     cp "$managed_destination" "$managed_new_tmp"
     if [ -s "$managed_new_tmp" ]; then
       printf '\n' >> "$managed_new_tmp"
     fi
     cat "$managed_block_tmp" >> "$managed_new_tmp"
   fi
-
-  if cmp -s "$managed_new_tmp" "$managed_destination"; then
-    pass_task "unchanged managed block: $managed_destination"
-    rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
-    return 0
-  fi
-
-  if [ "$DRY_RUN" -eq 1 ]; then
-    if [ "${managed_action:-update}" = "append" ]; then
-      log "[dry-run] Would append managed block to existing file: $managed_destination"
-    else
-      log "[dry-run] Would update changed managed block: $managed_destination"
-    fi
-    rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
-    return 0
-  fi
-
-  mkdir -p "$(dirname "$managed_destination")"
-  cp "$managed_destination" "$managed_destination.bak"
-  cp "$managed_new_tmp" "$managed_destination"
-  record_installed "$managed_destination"
-  rm -f "$managed_source_tmp" "$managed_block_tmp" "$managed_new_tmp"
+  plan_install_file "$managed_new_tmp" "$managed_destination"
 }
 
 sync_local_git_user_config() {
@@ -849,13 +860,18 @@ install_antigravity() {
     destination="$HOME/.gemini/GEMINI.md"
     skill_base="$HOME/.gemini/config/skills"
   fi
+  : > "$INSTALL_STAGE/plan"
+  : > "$INSTALL_STAGE/applied"
   for skill in $SELECTED_SKILLS; do
     prefixed=$(prefixed_skill_name "$skill")
-    for skill_file in $(manifest_skill_files "$skill"); do
-      copy_file_with_backup "$REPO_RAW_URL/dist/antigravity/.agents/skills/$prefixed/$skill_file" "$skill_base/$prefixed/$skill_file"
+    skill_files=$(manifest_skill_files "$skill")
+    for skill_file in $skill_files; do
+      download_file "$REPO_RAW_URL/dist/antigravity/.agents/skills/$prefixed/$skill_file" "$INSTALL_STAGE/payload"
+      plan_install_file "$INSTALL_STAGE/payload" "$skill_base/$prefixed/$skill_file"
     done
   done
-  install_managed_block "$REPO_RAW_URL/dist/antigravity/GEMINI.md" "$destination" "<!-- jig:start github-release-setup -->" "<!-- jig:end github-release-setup -->"
+  plan_managed_block "$REPO_RAW_URL/dist/antigravity/GEMINI.md" "$destination" "<!-- jig:start github-release-setup -->" "<!-- jig:end github-release-setup -->"
+  apply_install_files
 }
 
 install_target() {
@@ -979,4 +995,8 @@ main() {
   print_guide
 }
 
+trap cleanup_install EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 main "$@"

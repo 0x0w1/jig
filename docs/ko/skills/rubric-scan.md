@@ -1,8 +1,10 @@
 # Rubric Scan
 
-<!-- jig:skill-source-digest 8c22ac27239c699a50f04d12c2cfebe2cc6ad613 -->
+<!-- jig:skill-source-digest 02c1d76a2ba0e9243c69e24ee573a27440cd7bc0 -->
 
 [English](../../en/skills/rubric-scan.md) · [스킬 index](index.md) · [버전 판정 기준](../version-rubric.md)
+
+플러그인에서는 로드된 스캔 스킬과 같은 상위 디렉터리의 version rubric 스킬에서 카탈로그를 찾습니다. Antigravity의 prefix 경로와 Claude Code·Codex의 공용 패키지를 모두 지원합니다.
 
 ## 개요
 

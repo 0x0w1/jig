@@ -15,7 +15,8 @@ Each CLI is installed on its own, but diagnosis inventories all of them before j
 - **Claude Code standalone** is a compatibility installation under `.claude/skills` or `~/.claude/skills`. A current installation has a `.jig-installation` ledger plus per-skill `.jig-provenance`; a verified legacy copy may have no ledger yet.
 - **Codex plugin** is host-managed too, installed user-global through `codex plugin add jig@jig` from the same payload as the Claude Code plugin. Its skills are namespaced `jig:<skill>` and it carries no jig version stamp.
 - **Codex legacy files** are the retired `.agents/skills/jig-*` installation the jig installer used to write. It still loads, but the installer no longer targets Codex; report it as a migration to the plugin, owned by `jig-update`.
-- **Antigravity** has no plugin system. Its project and global rules files carry independent managed blocks and version stamps; skill roots differ by scope.
+- **Antigravity plugin** is a user-global installation verified by the host inventory and the official native manifest identity. Its skill names carry the same prefix as the file installations.
+- **Antigravity files** use project and global rules files that carry independent managed blocks and version stamps; skill roots differ by scope.
 
 ## Installation Inventory
 
@@ -33,8 +34,9 @@ Use this exact contract, shared with `jig-update`. Inventory all rows before dec
 | Codex | user | `jig@jig` installed in `codex plugin list --json`, or `[plugins."jig@jig"]` in `${CODEX_HOME:-~/.codex}/config.toml` |
 | Codex legacy files | project | jig managed block in `./AGENTS.md` |
 | Codex legacy files | global | jig managed block in `~/.codex/AGENTS.md` |
-| Antigravity | project | jig managed block in `./GEMINI.md` |
-| Antigravity | global | jig managed block in `~/.gemini/GEMINI.md` |
+| Antigravity plugin | user | `agy plugin list --json` lists `jig` and its reported plugin directory has a root `plugin.json` with `name: jig` and `repository: https://github.com/0x0w1/jig` |
+| Antigravity files | project | jig managed block in `./GEMINI.md` |
+| Antigravity files | global | jig managed block in `~/.gemini/GEMINI.md` |
 <!-- jig:end installation-inventory -->
 
 Use `scripts/inspect-claude-standalone.sh` from this skill once for each standalone root. It reports `absent`, `source-mirror`, `verified`, `legacy-unledgered`, `ledger-invalid`, `partial`, `provenance-conflict`, or `non-owned` without writing anything. Only verified and legacy-unledgered roots count as update-compatible installations; the other non-absent states are diagnostic context with an explicit finding.
@@ -45,10 +47,11 @@ Before any `gh` command, resolve the host from `JIG_GITHUB_HOST`, local `jig.git
 
 ## Checks
 
-1. **Complete installation inventory**: inspect all eleven rows in the shared contract, regardless of which agent invoked the skill.
+1. **Complete installation inventory**: inspect all twelve rows in the shared contract, regardless of which agent invoked the skill.
    - Use `claude plugin list --json` as the primary plugin inventory. Use project, local, and user settings as fallback and to prove those exact scopes; an unscoped text match proves only that the plugin exists. Report host-managed version data without comparing it with file payload tags. If the CLI and every settings source are unavailable, mark only that plugin inventory as skipped.
    - Run the standalone inspector for both project and user roots. `non-owned` means an ordinary user skill root and is not a jig defect. `source-mirror` means the jig repository's development copy and is not an installed payload. Report `legacy-unledgered`, `ledger-invalid`, `partial`, and `provenance-conflict` distinctly; the latter three belong to `jig-update` but must remain untouched by doctor.
    - Detect the Codex plugin from the Codex configuration, not from this repository: `codex plugin list --json` when the CLI is available, otherwise `[plugins."jig@jig"]` in `${CODEX_HOME:-~/.codex}/config.toml`. It installs user-global, so there is one row and it is unrelated to which directory is current. Report `enabled = false` as installed but disabled.
+   - Inspect `agy plugin list --json` for the official native plugin and report its enabled state. Report a same-name plugin without matching manifest identity separately.
    - Detect Codex legacy files and Antigravity project/global independently from each rules file's own jig managed block. File existence alone is not installation evidence. Read the version and `skills=` from that same block; a stamp without `skills=` means the full default set.
    - Skill roots are target- and scope-specific: project Antigravity and Codex legacy files use `./.agents/skills`, global Codex legacy files use `~/.agents/skills`, and global Antigravity uses `~/.gemini/config/skills`. Shared project files do not merge the two rules-file instances.
 2. **Version and selection, per instance**: resolve the latest release tag once (`gh api repos/0x0w1/jig/releases/latest --jq .tag_name`) and report each detected instance independently.
@@ -57,7 +60,7 @@ Before any `gh` command, resolve the host from `JIG_GITHUB_HOST`, local `jig.git
    - Codex plugin: host-managed, like the Claude Code plugin. It reports no jig version; never guess one and never compare it with a file payload tag.
    - Codex legacy files and Antigravity: that instance's rules-file stamp and `skills=` selection. Never reuse the first stamp found for another target or scope.
 3. **Drift and provenance, per instance**:
-   - Both plugins are updated by their host; verify enabled state but do not compare plugin files.
+   - Plugins are updated by their host; verify enabled state but do not compare plugin files.
    - For each versioned file installation, read that version's `dist/files.tsv`. A missing catalog means the release shipped `SKILL.md` only. Compare every selected payload path and report missing and mismatched files separately. `main`, `custom`, and unknown versions cannot prove fixed-payload drift.
    - Antigravity payload path: `dist/antigravity/.agents/skills/jig-<skill>/<path>`. Codex legacy files were installed from the retired `dist/codex/` tree, whose content was identical, so compare them against the Antigravity path for any release that no longer ships `dist/codex/`. Resolve the installed root from the inventory row rather than assuming project scope.
    - Standalone unprefixed mappings such as `github-sync=github-sync` compare with the plugin payload. Prefixed mappings such as `github-sync=jig-github-sync` compare with the prefixed Antigravity payload. Before comparing content, require the ledger mapping, skill directory, `SKILL.md`, and exact `.jig-provenance` to agree; use the inspector status as the finding category.
@@ -158,7 +161,8 @@ Write the report in the language the repository already uses for its own documen
 | Claude Code | project | plugin | enabled | host-managed | plugin-managed |
 | Claude Code | user | standalone | verified | <ledger version> | <skill=directory mappings> |
 | Codex | user | plugin | enabled | host-managed | plugin-managed |
-| Antigravity | project | managed files | current | <stamp> | <skills> |
+| Antigravity plugin | user | `agy plugin list --json` lists `jig` and its reported plugin directory has a root `plugin.json` with `name: jig` and `repository: https://github.com/0x0w1/jig` |
+| Antigravity files | project | managed files | current | <stamp> | <skills> |
 
 ### Drift and provenance
 - <target>/<scope>: clean | missing files | drifted files | legacy-unledgered | ledger-invalid | partial | provenance-conflict

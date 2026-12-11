@@ -8,7 +8,7 @@ jig **installs differently on each supported CLI.** There is no way to install e
 |---|---|---|---|
 | Claude Code | plugin marketplace | the `jig` plugin | the Claude Code host |
 | Codex | plugin marketplace | the `jig` plugin | the Codex host |
-| Antigravity CLI | `install.sh` | `.agents/skills/jig-*` files | the jig installer |
+| Antigravity CLI | `install.sh` or `agy plugin install` | skill files or plugin | installer or host |
 
 For just the commands, see [Quick Start in the README](../../README.md#quick-start). This document explains **what each path installs, where, and how it is managed afterwards.**
 
@@ -121,7 +121,7 @@ Bundled skills are namespaced by the plugin, so they load as `jig:github-sync`, 
 
 ### The push guard
 
-Codex does not run a plugin's own hooks, so the `PreToolUse` push guard is not carried by the plugin. `jig:github-sync` installs it as a repository hook entry in `.codex/hooks.json` instead, pointing at a clone-local copy of the guard. Codex runs a non-managed hook only after you review and trust it once in `/hooks`.
+`jig:github-sync` installs the push guard as a repository hook in `.codex/hooks.json`. Recent Codex versions also discover the bundled plugin hook. Review both in `/hooks` and trust the project entry when both appear.
 
 ### Versions
 
@@ -153,7 +153,7 @@ Before v0.22.0 the installer copied `jig-` prefixed skill files into `.agents/sk
 
 ### What gets installed
 
-Antigravity has no plugin system, so the installer copies files.
+The file installer copies the selected skills and maintains a version stamp per scope.
 
 project scope:
 
@@ -178,6 +178,17 @@ Antigravity CLI reads `GEMINI.md` at the workspace root as its rules file and re
 ### Versions and removal
 
 The installed version and skill selection are stamped inside the managed block in `GEMINI.md`, and `jig-update` reads that stamp to reinstall the same selection at the latest release. To remove it, run the guard cleanup from `jig-github-sync`, delete `.agents/skills/jig-*`, then delete only the span between the jig markers in `GEMINI.md`.
+
+### Native plugin
+
+For a user-global installation containing all jig skills, replace `<tag>` with a release tag starting at `v0.25.0`:
+
+```bash
+agy plugin install https://github.com/0x0w1/jig/tree/<tag>/dist/antigravity-plugin/jig
+agy plugin list --json
+```
+
+The plugin exposes the same slash commands as the file installation, including `/jig-update`. Choose one installation path for a given workspace to avoid duplicate skills. The plugin ships skills only. `jig-setup` can still configure a repository and install its Git pre-push guard. The Antigravity project `PreToolUse` hook is managed for file installs marked in project `GEMINI.md`. To update the plugin, run `/jig-update` or reinstall from a newer release tag.
 
 ---
 
@@ -209,7 +220,7 @@ jig claims only the `jig` plugin name and skill names starting with `jig-`. Keep
 
 ### Idempotency
 
-The installer checks the current state before writing. When a file is already where it should be, it logs `PASS` and skips it. A file that must change is backed up as `.bak` first.
+The installer checks the current state before writing. When a file is already where it should be, it logs `PASS` and skips it. The installer downloads the catalog, selected files, and rules before changing an installation. Changed files get `.bak` copies, and a failed apply triggers restoration of the previous files and backups.
 
 `--dry-run` shows the planned work without changing anything.
 

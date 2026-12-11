@@ -1,6 +1,6 @@
 # jig Update
 
-<!-- jig:skill-source-digest 0099586a275e3595f364702245221947d1cf1317 -->
+<!-- jig:skill-source-digest 7c80c4575a1d2654e3f96f6a22b8f748269a182d -->
 
 [한국어](../../ko/skills/jig-update.md) · [Skill index](index.md)
 
@@ -20,7 +20,7 @@ Use it to move installed Claude Code and Codex plugins, existing Claude standalo
 
 ## Installation and ownership model
 
-Claude plugin scopes are host-managed. Existing standalone roots use `.jig-installation` and per-skill `.jig-provenance`; ledgerless legacy roots are admitted only through conservative identity checks. The Codex plugin is refreshed through its own host with `codex plugin marketplace upgrade jig` and `codex plugin add jig@jig`. Antigravity is updated by rerunning `install.sh` once per detected scope with that instance's stamped selection. A legacy `.agents/skills/jig-*` Codex installation is no longer refreshed in place: it is reported with a manual migration to the plugin, and its shared files are never deleted for one target while the other still uses them.
+Claude plugin scopes are host-managed. Existing standalone roots use `.jig-installation` and per-skill `.jig-provenance`; ledgerless legacy roots are admitted only through conservative identity checks. The Codex plugin is refreshed through its own host with `codex plugin marketplace upgrade jig` and `codex plugin add jig@jig`. Antigravity updates the official native plugin through `agy plugin install` at the latest tagged subdirectory. For file installations it reruns `install.sh` per scope with that instance's stamped selection. Release enumeration is paginated for older installations. A legacy `.agents/skills/jig-*` Codex installation is no longer refreshed in place: it is reported with a manual migration to the plugin, and its shared files are never deleted for one target while the other still uses them.
 
 `dist/files.tsv` is treated as untrusted input. Standalone paths must stay inside a physical, non-symlink skill root. A name match alone never proves ownership.
 
@@ -53,7 +53,7 @@ Only line-anchored `migration-auto` and `migration-manual` blocks in release not
 
 ## Reads and writes
 
-The skill reads all installation evidence, stamps, selections, ledgers, provenance, release notes, and payload catalogs. It updates plugin scopes through their hosts, standalone roots through the shipped transactional helper, and Antigravity through a pinned installer. Changed file installations retain `.bak` files. `.jig/versioning.md` is project-owned and never touched.
+The skill reads all installation evidence, stamps, selections, ledgers, provenance, release notes, and payload catalogs. It updates plugin scopes through their hosts, standalone roots through the shipped transactional helper, and Antigravity files through a pinned installer that stages downloads and restores files and backups if applying fails. Changed file installations retain `.bak` files. `.jig/versioning.md` is project-owned and never touched.
 
 ## Safety and failure behavior
 

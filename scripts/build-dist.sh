@@ -3,9 +3,8 @@ set -eu
 
 SKILLS=$(awk -F '\t' '!/^#/ && NF >= 3 { printf "%s ", $1 }' manifest.tsv)
 
-# Antigravity has no plugin system, so its skill directories carry a jig- prefix to
-# stay out of the way of skills the user wrote. Claude Code and Codex need no prefix:
-# both host the same plugin payload and namespace its skills as jig:<skill>.
+# Both Antigravity installation paths use the same prefixed skill names.
+# Claude Code and Codex namespace their shared plugin skills as jig:<skill>.
 prefixed_skill_name() {
   case "$1" in
     jig-*) printf '%s' "$1" ;;
@@ -121,8 +120,8 @@ build_plugin() {
 }
 EOF
   # The plugin declares its hook in hooks/hooks.json, but the guard itself is the
-  # github-sync payload file: one source for every host. Only Claude Code runs a
-  # plugin's own hooks; Codex and Antigravity get the same guard from github-sync.
+  # github-sync payload file: one source for every host. Codex can discover
+  # bundled hooks as well as the repository hook managed by github-sync.
   mkdir -p "$plugin_root/hooks"
   cp hooks/hooks.json "$plugin_root/hooks/hooks.json"
   cp skills/github-sync/assets/guard-push.sh "$plugin_root/hooks/guard-push.sh"
@@ -137,6 +136,20 @@ EOF
 }
 
 build_plugin jig
+
+antigravity_plugin="dist/antigravity-plugin/jig"
+mkdir -p "$antigravity_plugin"
+cat > "$antigravity_plugin/plugin.json" <<'EOF'
+{
+  "name": "jig",
+  "displayName": "jig",
+  "description": "Repository workflow skills for project setup, develop tasks, and releases.",
+  "author": { "name": "0x0w1" },
+  "repository": "https://github.com/0x0w1/jig",
+  "license": "MIT"
+}
+EOF
+cp -R dist/antigravity/.agents/skills "$antigravity_plugin/skills"
 
 echo "Generated dist files:"
 find dist -type f | sort

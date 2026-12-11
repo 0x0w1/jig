@@ -1,6 +1,6 @@
 # jig Setup
 
-<!-- jig:skill-source-digest 8884dfdb84e0648c682bd13f4d5c0000e1877fb2 -->
+<!-- jig:skill-source-digest b350835ea8ef60677a16d38edd15f9cc6c7162a4 -->
 
 [English](../../en/skills/jig-setup.md) · [스킬 index](index.md) · [문서 홈](../index.md)
 
@@ -48,7 +48,7 @@ flowchart TD
     Sync --> Doctor[jig-doctor 실행]
 ```
 
-Claude Code와 Codex 복구는 해당 host에서 `jig@jig`가 설치·enable되었는지 확인하고, 없으면 파일을 설치하는 대신 플러그인 명령 두 줄을 안내합니다. Antigravity는 managed stamp나 `jig-setup` payload가 불완전할 때만 기존 skill 선택을 보존하며 installer를 다시 실행합니다.
+Claude Code와 Codex 복구는 해당 host에서 `jig@jig`가 설치·enable되었는지 확인하고, 없으면 파일을 설치하는 대신 플러그인 명령 두 줄을 안내합니다. Antigravity는 공식 네이티브 플러그인이 활성화되었는지 확인합니다. 파일 설치가 불완전하면 기존 스킬 선택을 보존해 installer를 다시 실행합니다.
 
 ## 읽기·변경 범위
 

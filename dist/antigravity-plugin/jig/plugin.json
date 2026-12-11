@@ -1,0 +1,8 @@
+{
+  "name": "jig",
+  "displayName": "jig",
+  "description": "Repository workflow skills for project setup, develop tasks, and releases.",
+  "author": { "name": "0x0w1" },
+  "repository": "https://github.com/0x0w1/jig",
+  "license": "MIT"
+}
